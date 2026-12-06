@@ -1,0 +1,98 @@
+CAVEIRA X - projeto para gerar o APK (Android)
+
+O app roda dentro de um WebView (Capacitor) em https://localhost, entao o microfone funciona sem precisar hospedar nada.
+
+CAMINHO A - sem instalar nada (GitHub)
+1. Crie um repositorio no GitHub e envie TODO o conteudo desta pasta (inclusive .github).
+2. Aba Actions > "Gerar APK" > Run workflow.
+3. Quando terminar, baixe o artefato CaveiraX-apk (contem app-debug.apk).
+
+CAMINHO B - no seu PC com Windows
+Requisitos: Node.js LTS, JDK 17 e Android Studio (SDK) com a variavel ANDROID_HOME definida.
+1. De dois cliques em gerar_apk.bat.
+2. Ao final aparece CaveiraX.apk nesta pasta.
+
+INSTALAR NO CELULAR
+1. Envie o .apk para o celular (cabo, Drive, WhatsApp).
+2. Abra o arquivo e permita "Instalar apps desconhecidos" quando o Android pedir.
+3. Na primeira vez, permita o microfone.
+
+OBSERVACOES
+- E um APK de teste (debug), serve para uso pessoal. Para a Play Store seria preciso assinar com sua chave.
+- Sem VB-CABLE no celular: o som sai pelo alto-falante, fones ou Bluetooth. Use fones para evitar microfonia.
+
+NOVIDADE v3 (atualize no GitHub: www/index.html e a pasta native/ inteira)
+- Aba Microfone > "Microfone e saida (Android)": agora sao DOIS seletores separados.
+  Microfone = quem capta sua voz. Saida = de onde o som sai (escolha o alto-falante ou a caixa Bluetooth para o publico ouvir).
+- O modo chamada do Android (que deixa o som com qualidade de ligacao e sem agudos) so e usado quando e obrigatorio:
+  microfone Bluetooth de chamada, ou alto-falante do celular com fone conectado. Fora isso o app usa o modo normal, em alta qualidade.
+- Padroes limpos: gate de ruido desligado, compressor suave, redutor de ruido desligado (ligue se precisar, em Leve).
+  Isso e aplicado uma vez, tambem para quem ja tinha configuracao salva.
+- Limites do Android: nao existe microfone Bluetooth de chamada com saida no alto-falante ao mesmo tempo.
+  Alto-falante perto do microfone do mesmo celular gera microfonia; afaste ou baixe o volume.
+
+NOVIDADE v4 - segundo plano e bolinha flutuante
+- Ao tocar em INICIAR o app roda como servico (notificacao) e continua com a tela apagada ou em outro app.
+- Ao sair do app aparece uma bolinha: toque = pausa/retoma a voz, segure = encerra, arraste = move.
+- Permita "Exibir sobre outros apps" quando o app pedir. Arquivos novos/alterados: BackgroundService.java (novo),
+  MainActivity.java, AudioRoutePlugin.java, preparar.js e www/index.html.
+- IMPORTANTE: o app nao vira microfone para outros apps (WhatsApp, Discord, ligacoes). Ele so reproduz a voz tratada na saida escolhida.
+
+NOVIDADE v5 - volume maximo com o EQ ligado
+- Tela Inicio > "Volume maximo para quem escuta": botao MAXIMO (ganho 2.000%, compressor forte, limitador, maximizer e EQ "Voz para caixa").
+  O equalizador de 8 bandas e os efeitos continuam funcionando; agora o EQ vai a +-18 dB.
+- Anti-apito automatico: detecta a frequencia que comeca a apitar e corta (ate 4 frequencias).
+- "Subir o volume do celular ao iniciar": coloca o volume no maximo, so quando a saida e alto-falante ou caixa Bluetooth (nunca em fone).
+- Arquivos alterados: www/index.html e native/AudioRoutePlugin.java (mais os da v4).
+
+NOVIDADE v5.1 - clipping que nao derruba o microfone + aba Cores
+Arquivos alterados: www/index.html, native/BackgroundService.java, native/AudioRoutePlugin.java (os outros ficam iguais).
+- Clipping: o corte de 0 dBFS logo depois do ganho foi trocado por uma curva suave com MARGEM (padrao 18 dB), entao o
+  corte bate muito mais alto e a voz nao e esmagada. Nada do ganho, EQ ou efeitos foi mexido.
+- Aba Volume > "Clipping que nao derruba o microfone": margem, suavidade/ataque/recuperacao do limitador.
+  O limitador ficou mais suave (menos "pumping", a voz volta mais rapido depois de um pico).
+- Aba Efeitos > Teto do limitador agora vai ate +12 dBFS (acima de 0 libera mais volume; o corte final segura os picos).
+- Recuperacao automatica: se o audio travar (valor invalido) ou a saida ficar muda com o microfone captando, o app reinicia
+  sozinho (no maximo 3 vezes por minuto). Da para desligar no mesmo cartao. Tambem retoma o audio se o Android suspender.
+- Nova aba "Cores": cor de destaque (menu, botoes, bordas, graficos), matiz/intensidade, fundo, paineis, texto, medidores,
+  cor/brilho da imagem do topo (ou trocar por uma foto sua). A bolinha flutuante tambem acompanha a cor. Tudo fica salvo.
+
+
+NOVIDADE v5.2 - aba Sistema no Android
+- A antiga aba Cores foi removida e substituida por Sistema.
+- A nova aba mostra o estado da permissao de sobreposicao, oferece controles para iniciar/parar o servico e explica o uso da bolha flutuante.
+- Inclui verificacao de microfones fisicos conectados e informacoes sobre Shizuku e Brevent.
+- Shizuku nao e root e Brevent nao concede root. Esta versao nao desbloqueia bootloader nem executa comandos privilegiados.
+- LIMITACAO IMPORTANTE: no Android padrao, o app nao consegue expor o audio processado como um microfone virtual global para Discord, Hago ou jogos. A lista de microfones detecta entradas fisicas; nao injeta audio nos outros aplicativos.
+- A bolha flutuante ja existente foi mantida: toque curto pausa/retoma; toque longo encerra; arrastar move.
+
+
+NOVIDADE v5.5 - aba ROOT MANAGER (Shizuku, sem Magisk)
+Arquivos novos: native/RootManagerPlugin.java, ShizukuShell.java, SystemFx.java, EqBubbleService.java.
+Alterados: www/index.html, native/MainActivity.java, preparar.js (a aba antiga "Shizuku/Sistema" foi substituida).
+- O build agora baixa a biblioteca do Shizuku (dev.rikka.shizuku 13.1.5), por isso precisa de internet no Gradle.
+- Detecta Shizuku (instalado / rodando / autorizado / versao / modo shell ou root), Android, depuracao ADB, Brevent e sobreposicao.
+- Pareamento: passo a passo que se marca sozinho, atalhos para o Shizuku e para as Opcoes do desenvolvedor,
+  botao "Autorizar Caveira X" e, no Android 10 ou anterior, o comando ADB para o PC.
+- "Verificar compatibilidade": testa de verdade as permissoes e se o aparelho aceita equalizador, volume e graves no audio do sistema.
+- "Ativar recursos suportados": o Shizuku concede microfone, notificacoes, Bluetooth, sobreposicao, leitura do estado de audio (DUMP),
+  bateria sem restricao e segundo plano permitido. So o que o app usa.
+- Equalizador no audio do sistema: espelha o EQ de 8 bandas nas bandas do Android (audiofx) + realce de volume e graves.
+  Atua na sessao global e em sessoes de outros apps descobertas (broadcast e "dumpsys audio" via Shizuku). Depende do fabricante.
+- Bolha flutuante "EQ" (aparece quando o Shizuku esta autorizado): toque liga/desliga os efeitos, segure abre o app, arraste move.
+- Brevent: nao tem API publica. O app detecta, abre e aplica no Caveira X a protecao equivalente via Shizuku.
+- LIMITES: Requer Android 7+ (Shizuku). Shizuku NAO e root (uid 2000). Nao desbloqueia bootloader, nao altera /system e nao cria microfone virtual
+  para Discord/jogos. Depois de reiniciar o celular e preciso iniciar o Shizuku de novo.
+
+
+NOVIDADE v5.6 - audio estourado conforme o Ganho
+Arquivo alterado: www/index.html (so o motor de audio do navegador/WebView; nada de nativo mudou).
+- Isto NAO tem nada a ver com root/Shizuku: o motivo do som "nao ficar alto pro povo escutar" era o limiter (protecao
+  anti-clipping) que, de proposito, segurava o pico de saida quase no mesmo nivel nao importa o quanto voce aumentasse
+  o Ganho. Ou seja, o Ganho amplificava e o limiter desfazia o aumento antes de chegar na saida.
+- Nova aba "Volume" > cartao "Audio estourado conforme o Ganho" (ligado por padrao): acima de 100% de Ganho, o app
+  agora deixa o som realmente bater/clipar na saida em vez de so segurar o pico. Quanto mais voce sobe o Ganho, mais
+  alto e mais distorcido/"estourado" o som fica para quem ouve (efeito tipo "earrape"). Em 100% ou menos nada muda.
+  Tem um controle de "Intensidade do estouro" (0 a 100%) pra ajustar o quanto isso pesa, e um interruptor pra desligar
+  e voltar ao comportamento antigo (som limpo, sem estourar) quando quiser.
+- Esse estouro acontece DEPOIS do Maximizer e do limiter normais, entao funciona mesmo com o Anti-Clipping ligado.
